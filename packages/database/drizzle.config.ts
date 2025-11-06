@@ -5,7 +5,11 @@ export default {
   out: "./drizzle",
   dialect: "postgresql",
   dbCredentials: {
-    url: process.env.DATABASE_URL!,
+    host: "localhost",
+    port: 5432,
+    user: "postgres",
+    password: "admin@123",
+    database: "ticketing_platform",
   },
   verbose: true,
   strict: true,

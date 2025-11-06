@@ -1,0 +1,32 @@
+FROM node:18-alpine
+
+# Install dependencies needed for building
+RUN apk add --no-cache python3 make g++
+
+WORKDIR /app
+
+# Install pnpm globally
+RUN npm install -g pnpm@9.0.0
+
+# Copy package files for workspace setup
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/api/package.json ./apps/api/
+COPY packages/database/package.json ./packages/database/
+COPY packages/eslint-config/package.json ./packages/eslint-config/
+COPY packages/typescript-config/package.json ./packages/typescript-config/
+COPY packages/ui/package.json ./packages/ui/
+
+# Install all dependencies (including devDependencies for build)
+RUN pnpm install --frozen-lockfile
+
+# Copy source code
+COPY . .
+
+# Build the API
+RUN cd apps/api && pnpm exec nest build
+
+# Expose port
+EXPOSE 3001
+
+# Start the API
+CMD ["pnpm", "--filter", "api", "start"]
